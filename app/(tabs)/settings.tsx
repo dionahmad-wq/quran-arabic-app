@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   AppText,
@@ -13,6 +13,7 @@ import {
   SettingSwitch,
 } from '@/components';
 import { useAppTheme, useSettings } from '@/hooks';
+import { confirmAction } from '@/lib/confirm';
 import { RECITERS } from '@/services';
 import { clearAll } from '@/storage';
 import { arabicFontSize, spacing } from '@/theme';
@@ -28,16 +29,12 @@ export default function SettingsScreen() {
     updateSettings({ arabicFontSize: Math.min(arabicFontSize.max, Math.max(arabicFontSize.min, size)) });
 
   const confirmReset = () =>
-    Alert.alert('Alle Daten löschen?', 'Lesezeichen, Lernfortschritt, Cache und Einstellungen werden entfernt.', [
-      { text: 'Abbrechen', style: 'cancel' },
-      {
-        text: 'Löschen',
-        style: 'destructive',
-        onPress: () => {
-          void clearAll().then(resetSettings);
-        },
-      },
-    ]);
+    confirmAction(
+      'Alle Daten löschen?',
+      'Lesezeichen, Lernfortschritt, Cache und Einstellungen werden entfernt.',
+      'Löschen',
+      () => void clearAll().then(resetSettings),
+    );
 
   return (
     <Screen scroll>
