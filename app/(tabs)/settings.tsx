@@ -12,8 +12,12 @@ import {
   SettingRow,
   SettingSwitch,
 } from '@/components';
-import { useAppTheme, useSettings } from '@/hooks';
+import { router } from 'expo-router';
+
+import { useAppTheme, useCourse, useSettings } from '@/hooks';
 import { confirmAction } from '@/lib/confirm';
+import { shareApp } from '@/lib/share';
+import { sound } from '@/services/sound';
 import { RECITERS } from '@/services';
 import { clearAll } from '@/storage';
 import { arabicFontSize, spacing } from '@/theme';
@@ -24,6 +28,7 @@ const SAMPLE = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَم�
 export default function SettingsScreen() {
   const { settings, updateSettings, resetSettings } = useSettings();
   const { colors } = useAppTheme();
+  const { reset: resetCourse } = useCourse();
 
   const setSize = (size: number) =>
     updateSettings({ arabicFontSize: Math.min(arabicFontSize.max, Math.max(arabicFontSize.min, size)) });
@@ -33,8 +38,19 @@ export default function SettingsScreen() {
       'Alle Daten löschen?',
       'Lesezeichen, Lernfortschritt, Cache und Einstellungen werden entfernt.',
       'Löschen',
-      () => void clearAll().then(resetSettings),
+      () =>
+        void clearAll().then(() => {
+          resetSettings();
+          resetCourse();
+          router.replace('/welcome');
+        }),
     );
+
+  const confirmCourseReset = () =>
+    confirmAction('Kurs neu beginnen?', 'Dein Fortschritt im Lernpfad wird gelöscht.', 'Neu beginnen', () => {
+      resetCourse();
+      router.replace('/welcome');
+    });
 
   return (
     <Screen scroll>
@@ -130,6 +146,18 @@ export default function SettingsScreen() {
         ))}
       </Card>
 
+      <Card style={styles.card}>
+        <SettingRow title="Ton testen" description="Du solltest „ba“ hören. Wenn nicht: Lautstärke prüfen, Stumm-Schalter am iPhone aus.">
+          <Button label="Test" icon="volume-high-outline" variant="secondary" onPress={() => sound.play('syl-ba-a', { fallbackText: 'بَ' })} />
+        </SettingRow>
+      </Card>
+
+      <SectionTitle>Lernkurs</SectionTitle>
+      <Card style={styles.card}>
+        <Button label="Kurs neu beginnen" icon="refresh-outline" variant="ghost" onPress={confirmCourseReset} style={styles.left} />
+        <Button label="App mit anderen teilen" icon="share-social-outline" variant="ghost" onPress={() => void shareApp()} style={styles.left} />
+      </Card>
+
       <SectionTitle>Daten</SectionTitle>
       <Card style={styles.card}>
         <SettingRow
@@ -146,7 +174,8 @@ export default function SettingsScreen() {
       </Card>
 
       <AppText variant="caption" muted style={styles.footer}>
-        Koran-Text, Übersetzungen und Audio: AlQuran Cloud (api.alquran.cloud) / Islamic Network CDN.
+        Koran-Text, Übersetzungen und Audio: AlQuran Cloud (api.alquran.cloud) / Islamic Network CDN. Wort-für-Wort-Audio:
+        Quran.com. Buchstaben-Aussprache: Sprachausgabe deines Geräts.
       </AppText>
     </Screen>
   );

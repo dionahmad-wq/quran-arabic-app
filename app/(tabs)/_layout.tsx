@@ -7,8 +7,9 @@ import { useAppTheme } from '@/hooks';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'index', title: 'Koran', icon: 'book-outline', iconActive: 'book' },
-  { name: 'learn', title: 'Lernen', icon: 'school-outline', iconActive: 'school' },
+  { name: 'index', title: 'Lernen', icon: 'school-outline', iconActive: 'school' },
+  { name: 'quran', title: 'Koran', icon: 'book-outline', iconActive: 'book' },
+  { name: 'learn', title: 'Üben', icon: 'barbell-outline', iconActive: 'barbell' },
   { name: 'bookmarks', title: 'Lesezeichen', icon: 'bookmark-outline', iconActive: 'bookmark' },
   { name: 'settings', title: 'Einstellungen', icon: 'settings-outline', iconActive: 'settings' },
 ];

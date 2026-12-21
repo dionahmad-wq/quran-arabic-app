@@ -45,7 +45,8 @@ export const speech: SpeechBackend = {
     u.onend = () => onEvent('ended');
     u.onerror = (e) => {
       if (e.error === 'interrupted' || e.error === 'canceled') return;
-      onEvent('error', e.error === 'language-unavailable' || e.error === 'voice-unavailable' ? NO_ARABIC_VOICE_MESSAGE : 'Sprachausgabe fehlgeschlagen.');
+      // Without an Arabic voice most browsers fail with a generic error – explain how to install one.
+      onEvent('error', arabicVoice ? 'Sprachausgabe fehlgeschlagen. Bitte noch einmal tippen.' : NO_ARABIC_VOICE_MESSAGE);
     };
     onEvent('loading');
     synth.speak(u);

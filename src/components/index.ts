@@ -14,3 +14,5 @@ export * from './SoundErrorBanner';
 export * from './StateViews';
 export * from './SurahHeader';
 export * from './SurahListItem';
+export * from './ProgressBar';
+export * from './lesson';

@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 
 import { SoundErrorBanner } from '@/components';
-import { LibraryProvider, SettingsProvider, useAppTheme, useSettings } from '@/hooks';
+import { CourseProvider, LibraryProvider, SettingsProvider, useAppTheme, useSettings } from '@/hooks';
 import { configureLayoutDirection } from '@/lib/rtl';
 import { sound } from '@/services/sound';
 
@@ -19,7 +19,9 @@ export default function RootLayout() {
   return (
     <SettingsProvider>
       <LibraryProvider>
-        <ThemedApp />
+        <CourseProvider>
+          <ThemedApp />
+        </CourseProvider>
       </LibraryProvider>
     </SettingsProvider>
   );
@@ -63,6 +65,8 @@ function ThemedApp() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerTintColor: colors.primary, headerBackButtonDisplayMode: 'minimal' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="lesson/[id]" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="surah/[id]" options={{ title: '' }} />
         <Stack.Screen name="learn/alphabet" options={{ title: 'Alphabet' }} />
         <Stack.Screen name="learn/letter/[id]" options={{ title: 'Buchstabe' }} />

@@ -21,6 +21,7 @@ const listeners = new Set<(s: SoundState) => void>();
 let onEnded: (() => void) | null = null;
 let activeKind: 'audio' | 'speech' | null = null;
 let generation = 0;
+const dismissed = new Set<string>();
 
 function setState(patch: Partial<SoundState>) {
   state = { ...state, ...patch };
@@ -31,7 +32,9 @@ function handler(gen: number) {
   return (status: SoundStatus, error?: string) => {
     if (gen !== generation) return; // event of a sound that was replaced
     if (status === 'error') {
-      setState({ status, error: error ?? 'Audiofehler' });
+      const message = error ?? 'Audiofehler';
+      // A hint the learner already closed (e.g. "no Arabic voice") is not repeated on every tap.
+      setState({ status, error: dismissed.has(message) ? null : message });
       onEnded = null;
       return;
     }
@@ -113,6 +116,7 @@ export const sound = {
     setState({ status: 'idle', key: null });
   },
   clearError() {
+    if (state.error) dismissed.add(state.error);
     setState({ error: null, status: state.status === 'error' ? 'idle' : state.status });
   },
 };

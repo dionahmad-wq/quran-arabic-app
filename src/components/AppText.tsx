@@ -35,6 +35,8 @@ export function AppText({ variant = 'body', muted, bold, color, style, ...rest }
           lineHeight: Math.round(size * 1.4),
           color: color ?? (muted ? colors.textMuted : colors.text),
           fontWeight: bold || heading ? '700' : '400',
+          // UI text is German: keep LTR even if a sentence starts with an Arabic letter.
+          writingDirection: 'ltr',
         },
         style,
       ]}
