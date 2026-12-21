@@ -1,4 +1,4 @@
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioStatus } from 'expo-audio';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ayahAudioUrl } from '@/services';
@@ -39,10 +39,10 @@ export function useAyahAudio(ayahs: Ayah[]): AyahAudioControls {
     void setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
   }, []);
 
-  const clearLoadTimer = () => {
+  const clearLoadTimer = useCallback(() => {
     if (loadTimer.current) clearTimeout(loadTimer.current);
     loadTimer.current = null;
-  };
+  }, []);
 
   const playAyah = useCallback(
     (index: number, playContinuous = false) => {
@@ -66,24 +66,30 @@ export function useAyahAudio(ayahs: Ayah[]): AyahAudioControls {
         player.pause();
       }, LOAD_TIMEOUT_MS);
     },
-    [ayahs, player, settings.offlineMode, settings.reciter],
+    [ayahs, player, settings.offlineMode, settings.reciter, clearLoadTimer],
   );
 
-  // Clear the load timeout once audio actually plays.
+  // Latest values for the native status listener below.
+  const latest = useRef({ currentIndex, continuous, count: ayahs.length, playAyah });
   useEffect(() => {
-    if (status.isLoaded && status.playing) clearLoadTimer();
-  }, [status.isLoaded, status.playing]);
+    latest.current = { currentIndex, continuous, count: ayahs.length, playAyah };
+  }, [currentIndex, continuous, ayahs.length, playAyah]);
 
-  // Auto-advance in continuous mode.
+  // React to native playback events: clear the load timeout, auto-advance.
   useEffect(() => {
-    if (!status.didJustFinish || currentIndex === null) return;
-    if (continuous && currentIndex + 1 < ayahs.length) {
-      playAyah(currentIndex + 1, true);
-    } else {
-      setRequested(false);
-      setContinuous(false);
-    }
-  }, [status.didJustFinish, currentIndex, continuous, ayahs.length, playAyah]);
+    const subscription = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
+      if (s.isLoaded && s.playing) clearLoadTimer();
+      if (!s.didJustFinish) return;
+      const { currentIndex: index, continuous: cont, count, playAyah: play } = latest.current;
+      if (index !== null && cont && index + 1 < count) {
+        play(index + 1, true);
+      } else {
+        setRequested(false);
+        setContinuous(false);
+      }
+    });
+    return () => subscription.remove();
+  }, [player, clearLoadTimer]);
 
   const togglePause = useCallback(() => {
     if (status.playing) {
@@ -99,9 +105,9 @@ export function useAyahAudio(ayahs: Ayah[]): AyahAudioControls {
     setRequested(false);
     setContinuous(false);
     setCurrentIndex(null);
-  }, [player]);
+  }, [player, clearLoadTimer]);
 
-  useEffect(() => clearLoadTimer, []);
+  useEffect(() => clearLoadTimer, [clearLoadTimer]);
 
   return {
     currentIndex,

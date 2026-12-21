@@ -12,26 +12,38 @@ interface UseSurahResult {
   reload: () => void;
 }
 
+interface LoadResult {
+  key: string;
+  surah: Surah | null;
+  error: string | null;
+}
+
+/**
+ * Loads a surah (API → cache → fallback). The loading state is derived from
+ * whether the last result belongs to the current request key.
+ */
 export function useSurah(surahNumber: number): UseSurahResult {
   const { settings } = useSettings();
-  const [surah, setSurah] = useState<Surah | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<LoadResult>({ key: '', surah: null, error: null });
+  const key = `${surahNumber}:${settings.offlineMode}:${attempt}`;
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
     getSurah(surahNumber, { offline: settings.offlineMode })
-      .then((s) => active && setSurah(s))
-      .catch((e: unknown) => active && setError(e instanceof Error ? e.message : 'Unbekannter Fehler'))
-      .finally(() => active && setLoading(false));
+      .then((surah) => active && setResult({ key, surah, error: null }))
+      .catch(
+        (e: unknown) =>
+          active && setResult({ key, surah: null, error: e instanceof Error ? e.message : 'Unbekannter Fehler' }),
+      );
     return () => {
       active = false;
     };
-  }, [surahNumber, settings.offlineMode, attempt]);
+  }, [key, surahNumber, settings.offlineMode]);
 
   const reload = useCallback(() => setAttempt((a) => a + 1), []);
-  return { surah, loading, error, reload };
+  const current = result.key === key;
+  // While reloading, keep showing the previous data of the same surah.
+  const surah = current || result.surah?.meta.number === surahNumber ? result.surah : null;
+  return { surah, loading: !current, error: current ? result.error : null, reload };
 }

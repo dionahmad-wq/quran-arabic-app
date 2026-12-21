@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListViewToken } from 'react-native';
 
 import {
@@ -53,11 +53,15 @@ export default function SurahScreen() {
   useEffect(() => {
     updateLastRef.current = updateLastRead;
   }, [updateLastRead]);
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
-    const first = viewableItems.find((v) => v.isViewable && v.item != null);
-    const ayah = first?.item as Ayah | undefined;
-    if (ayah) updateLastRef.current({ surah: surahNumber, ayah: ayah.numberInSurah });
-  }).current;
+  // FlatList does not allow changing this callback, so it is created once.
+  const [onViewableItemsChanged] = useState(
+    () =>
+      ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+        const first = viewableItems.find((v) => v.isViewable && v.item != null);
+        const ayah = first?.item as Ayah | undefined;
+        if (ayah) updateLastRef.current({ surah: surahNumber, ayah: ayah.numberInSurah });
+      },
+  );
 
   const onToggleBookmark = useCallback(
     (ayah: Ayah) => toggleBookmark({ surah: surahNumber, ayah: ayah.numberInSurah }),

@@ -98,10 +98,7 @@ function AyahSearch({ query }: { query: string }) {
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) {
-      setResults([]);
-      return;
-    }
+    if (q.length < 2) return;
     let active = true;
     // Debounce typing.
     const timer = setTimeout(() => {

@@ -1,10 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
+import { SurahUnavailableError, getSurah, searchAyahs, searchSurahs } from '../quranService';
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-
-import { SurahUnavailableError, getSurah, searchAyahs, searchSurahs } from '../quranService';
 
 describe('searchSurahs', () => {
   it('finds by number', () => {

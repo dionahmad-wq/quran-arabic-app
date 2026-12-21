@@ -53,24 +53,31 @@ export function useCardProgress() {
   return { progress, ready, review, resetDeck, reload };
 }
 
+/** Due cards of a deck, most overdue first. */
+export function dueQueue(cards: VocabCard[], progress: CardProgressMap, now = Date.now()): string[] {
+  return cards
+    .filter((c) => isDue(progress[c.id], now))
+    .sort((a, b) => (progress[a.id]?.due ?? 0) - (progress[b.id]?.due ?? 0))
+    .map((c) => c.id);
+}
+
 /** Session queue for one deck: due cards first, "Nochmal" cards return. */
 export function useFlashcardSession(deckId: string) {
-  const { progress, ready, review } = useCardProgress();
+  const { progress, review } = useCardProgress();
   const cards = useMemo(() => getDeckCards(deckId), [deckId]);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [reviewed, setReviewed] = useState(0);
 
+  // Build the session queue once from the stored progress.
   useEffect(() => {
-    if (!ready || queue !== null) return;
-    const now = Date.now();
-    const due = cards
-      .filter((c) => isDue(progress[c.id], now))
-      .sort((a, b) => (progress[a.id]?.due ?? 0) - (progress[b.id]?.due ?? 0))
-      .map((c) => c.id);
-    setQueue(due);
-  }, [ready, queue, cards, progress]);
+    let active = true;
+    void loadCardProgress().then((p) => active && setQueue(dueQueue(cards, p)));
+    return () => {
+      active = false;
+    };
+  }, [cards]);
 
-  const current = queue?.length ? cards.find((c) => c.id === queue[0]) ?? null : null;
+  const current = queue?.length ? (cards.find((c) => c.id === queue[0]) ?? null) : null;
 
   const rate = useCallback(
     (rating: ReviewRating) => {
@@ -93,7 +100,7 @@ export function useFlashcardSession(deckId: string) {
   }, [cards]);
 
   return {
-    ready: ready && queue !== null,
+    ready: queue !== null,
     current,
     remaining: queue?.length ?? 0,
     reviewed,
