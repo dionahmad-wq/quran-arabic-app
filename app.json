@@ -23,7 +23,13 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Quran & Arabisch",
+      "shortName": "Quran",
+      "lang": "de",
+      "themeColor": "#0F5132",
+      "backgroundColor": "#F7F7F4",
+      "description": "Koran lesen und Arabisch lernen"
     },
     "plugins": [
       "expo-router",
@@ -39,7 +45,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "/quran-arabic-app"
     },
     "extra": {
       "supportsRTL": false

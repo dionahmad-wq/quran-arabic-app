@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover + safe-area padding below: correct layout on iPhones with notch / home indicator -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <!-- Installable web app ("Zum Home-Bildschirm") -->
+    <link rel="manifest" href="/quran-arabic-app/manifest.json" />
+    <link rel="icon" type="image/png" href="/quran-arabic-app/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/quran-arabic-app/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Quran" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- react-native-web style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        background-color: #f7f7f4;
+        /* no grey flash when tapping on iOS */
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #0e1210;
+        }
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Bitte JavaScript aktivieren, um die App zu nutzen.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
