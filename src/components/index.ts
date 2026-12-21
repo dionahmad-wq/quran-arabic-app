@@ -9,6 +9,8 @@ export * from './SearchBar';
 export * from './SectionTitle';
 export * from './SegmentedControl';
 export * from './SettingRow';
+export * from './SoundButton';
+export * from './SoundErrorBanner';
 export * from './StateViews';
 export * from './SurahHeader';
 export * from './SurahListItem';

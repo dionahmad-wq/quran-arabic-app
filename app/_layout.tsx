@@ -6,10 +6,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 
+import { SoundErrorBanner } from '@/components';
 import { LibraryProvider, SettingsProvider, useAppTheme, useSettings } from '@/hooks';
 import { configureLayoutDirection } from '@/lib/rtl';
+import { sound } from '@/services/sound';
 
 configureLayoutDirection();
+sound.init();
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -67,6 +70,7 @@ function ThemedApp() {
         <Stack.Screen name="learn/flashcards/[deck]" options={{ title: 'Vokabeln' }} />
         <Stack.Screen name="learn/quiz" options={{ title: 'Quiz' }} />
       </Stack>
+      <SoundErrorBanner />
     </ThemeProvider>
   );
 }

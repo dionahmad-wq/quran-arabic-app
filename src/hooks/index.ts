@@ -3,4 +3,5 @@ export * from './useAyahAudio';
 export * from './useFlashcards';
 export * from './useLibrary';
 export * from './useSettings';
+export * from './useSound';
 export * from './useSurah';

@@ -1,8 +1,9 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import * as Speech from 'expo-speech';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, ArabicText, Button, Card, MessageView, Screen, SectionTitle } from '@/components';
+import { AppText, ArabicText, Button, Card, MessageView, Screen, SectionTitle, SoundButton } from '@/components';
+import { clipId } from '@/data/course';
+import { sound } from '@/services/sound';
 import { ALPHABET, getLetter, getLetterForms } from '@/data/alphabet';
 import { useAppTheme } from '@/hooks';
 import { radius, spacing } from '@/theme';
@@ -26,8 +27,6 @@ export default function LetterScreen() {
   const prev = ALPHABET[index - 1];
   const next = ALPHABET[index + 1];
   const go = (target: string) => router.replace({ pathname: '/learn/letter/[id]', params: { id: target } });
-  // Uses the device's text-to-speech; needs an Arabic voice installed.
-  const speak = (text: string) => Speech.speak(text, { language: 'ar', rate: 0.8 });
 
   return (
     <Screen scroll>
@@ -42,7 +41,7 @@ export default function LetterScreen() {
         <AppText variant="subtitle" style={styles.center}>
           {letter.nameTransliterated} · Laut: {letter.transliteration}
         </AppText>
-        <Button label="Anhören" icon="volume-high-outline" variant="secondary" onPress={() => speak(letter.nameArabic)} />
+        <SoundButton audio={clipId.name(letter.id)} fallbackText={letter.nameArabic} size="lg" label="Anhören" />
       </Card>
 
       <SectionTitle>Formen (von rechts nach links gelesen)</SectionTitle>
@@ -71,7 +70,7 @@ export default function LetterScreen() {
       </Card>
 
       <SectionTitle>Beispielwort</SectionTitle>
-      <Card onPress={() => speak(letter.exampleWord.arabic)} accessibilityLabel="Beispielwort anhören">
+      <Card onPress={() => sound.play(clipId.example(letter.id), { fallbackText: letter.exampleWord.arabic })} accessibilityLabel="Beispielwort anhören">
         <ArabicText size={36} align="center">
           {letter.exampleWord.arabic}
         </ArabicText>
