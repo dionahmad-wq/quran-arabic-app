@@ -23,6 +23,17 @@ Mobile-App (iOS & Android) zum **Koranlesen** und **Arabischlernen** – gebaut 
 - Hell, Dunkel, System oder Sepia (augenschonender Lesemodus), einstellbare arabische Schriftgröße
 - Offline-Modus mit Mock-Daten
 
+## Web-App fürs Handy
+
+**https://dionahmad-wq.github.io/quran-arabic-app/**
+
+Im Handy-Browser öffnen und zum Home-Bildschirm hinzufügen – dann startet sie wie eine normale App (Vollbild, eigenes Icon):
+
+- **iPhone (Safari):** Teilen-Symbol → „Zum Home-Bildschirm“
+- **Android (Chrome):** Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“
+
+Jeder Push auf `main` baut die Web-App neu und veröffentlicht sie automatisch (GitHub Actions → Branch `gh-pages`). Lokal bauen: `npm run build:web` (Ergebnis in `dist/`).
+
 ## Schnellstart
 
 Voraussetzung: Node.js 20+ und npm.
@@ -49,6 +60,7 @@ Alle verwendeten Pakete sind in Expo Go enthalten – ein Development-Build ist 
 | `npm run lint` | ESLint (`expo lint`) |
 | `npm test` | Unit-Tests (Jest, `jest-expo`) |
 | `npm run check` | Typecheck + Lint + Tests |
+| `npm run build:web` | Web-Build für GitHub Pages nach `dist/` |
 
 Neue Pakete immer mit `npx expo install <paket>` hinzufügen, damit die Version zur Expo-SDK passt.
 
