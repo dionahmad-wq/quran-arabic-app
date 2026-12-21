@@ -5,5 +5,6 @@ export const StorageKeys = {
   lastRead: 'lastRead:v1',
   cardProgress: 'cardProgress:v1',
   quizStats: 'quizStats:v1',
+  course: 'course:v1',
   surahCache: (n: number) => `surahCache:v1:${n}`,
 } as const;

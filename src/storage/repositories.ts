@@ -1,5 +1,5 @@
 import { arabicFontSize } from '@/theme/tokens';
-import type { Bookmark, CardProgress, LastRead, Settings, Surah } from '@/types';
+import type { Bookmark, CardProgress, CourseProgress, LastRead, Settings, Surah } from '@/types';
 
 import { StorageKeys } from './keys';
 import { readJSON, writeJSON } from './storage';
@@ -57,3 +57,12 @@ export const saveQuizStats = (stats: QuizStats) => writeJSON(StorageKeys.quizSta
 export const loadCachedSurah = (n: number) =>
   readJSON<Surah | null>(StorageKeys.surahCache(n), null, (v): v is Surah | null => v === null || isObject(v));
 export const saveCachedSurah = (surah: Surah) => writeJSON(StorageKeys.surahCache(surah.meta.number), surah);
+
+// ── Beginner course ─────────────────────────────────────────────────────────
+export async function loadCourseProgress(fallback: CourseProgress): Promise<CourseProgress> {
+  const stored = await readJSON<Partial<CourseProgress>>(StorageKeys.course, {}, (v): v is Partial<CourseProgress> =>
+    isObject(v),
+  );
+  return { ...fallback, ...stored };
+}
+export const saveCourseProgress = (p: CourseProgress) => writeJSON(StorageKeys.course, p);
