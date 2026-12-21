@@ -18,6 +18,20 @@ function pickVoice() {
   arabicVoice = ar.find((v) => v.lang === 'ar-SA') ?? ar.find((v) => v.localService) ?? ar[0] ?? null;
 }
 
+/** Shown when the device accepted the text but never started speaking. */
+const SILENT_MESSAGE =
+  'Kein Ton von der Sprachausgabe. iPhone: Stumm-Schalter an der Seite ausschalten (die Sprachausgabe ist sonst stumm) ' +
+  'und Lautstärke erhöhen. Dann noch einmal tippen.';
+
+// Keep the utterance referenced: Safari and Chrome drop events of garbage-collected utterances.
+let current: SpeechSynthesisUtterance | null = null;
+let watchdog: ReturnType<typeof setTimeout> | null = null;
+
+function clearWatchdog() {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = null;
+}
+
 export const speech: SpeechBackend = {
   init() {
     const synth = globalThis.speechSynthesis;
@@ -36,22 +50,45 @@ export const speech: SpeechBackend = {
       onEvent('error', NO_ARABIC_VOICE_MESSAGE);
       return;
     }
-    synth.cancel();
+    clearWatchdog();
     const u = new SpeechSynthesisUtterance(text);
+    current = u;
     u.lang = arabicVoice?.lang ?? 'ar-SA';
     if (arabicVoice) u.voice = arabicVoice;
     u.rate = 0.7;
-    u.onstart = () => onEvent('playing');
-    u.onend = () => onEvent('ended');
+    u.volume = 1;
+    u.onstart = () => {
+      clearWatchdog();
+      if (current === u) onEvent('playing');
+    };
+    u.onend = () => {
+      clearWatchdog();
+      if (current === u) onEvent('ended');
+    };
     u.onerror = (e) => {
-      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      clearWatchdog();
+      if (current !== u || e.error === 'interrupted' || e.error === 'canceled') return;
       // Without an Arabic voice most browsers fail with a generic error – explain how to install one.
-      onEvent('error', arabicVoice ? 'Sprachausgabe fehlgeschlagen. Bitte noch einmal tippen.' : NO_ARABIC_VOICE_MESSAGE);
+      onEvent('error', arabicVoice ? SILENT_MESSAGE : NO_ARABIC_VOICE_MESSAGE);
     };
     onEvent('loading');
-    synth.speak(u);
+    // iOS Safari silently drops an utterance that is queued right after cancel(),
+    // so only cancel when something is actually speaking and queue a moment later.
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      setTimeout(() => current === u && synth.speak(u), 80);
+    } else {
+      synth.speak(u);
+    }
+    // Some devices (muted iPhone, missing voice data) never start and never report an error.
+    watchdog = setTimeout(() => {
+      if (current === u && !synth.speaking) onEvent('error', SILENT_MESSAGE);
+    }, 4000);
   },
   stop() {
-    globalThis.speechSynthesis?.cancel();
+    clearWatchdog();
+    current = null;
+    const synth = globalThis.speechSynthesis;
+    if (synth && (synth.speaking || synth.pending)) synth.cancel();
   },
 };
