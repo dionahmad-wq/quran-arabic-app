@@ -1,56 +1,83 @@
-# Welcome to your Expo app 👋
+# Quran & Arabisch
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile-App (iOS & Android) zum **Koranlesen** und **Arabischlernen** – gebaut mit Expo (SDK 58), React Native, TypeScript und Expo Router.
 
-## Get started
+## Funktionen
 
-1. Install dependencies
+**Koran-Reader**
+- Alle 114 Suren (Metadaten offline), Verse mit Amiri- oder Scheherazade-New-Schrift, Versnummern im arabischen Versmarker
+- Harakat/Tashkeel ein- und ausblendbar (Filter zur Laufzeit, Originaltext bleibt unverändert)
+- Übersetzung Deutsch (Bubenheim) / Englisch (Sahih International) / aus, optionale Transliteration
+- Audio pro Vers oder fortlaufend für die ganze Sure (Alafasy, Husary, Minshawi), aktueller Vers wird hervorgehoben
+- Lesezeichen und „Weiterlesen“ (zuletzt gelesene Stelle), lokal gespeichert
+- Suche nach Surennummer, Namen (arabisch/lateinisch/deutsch) und Begriffen in den Versen
 
-   ```bash
-   npm install
-   ```
+**Arabisch lernen**
+- Interaktives Alphabet: 28 Buchstaben mit isolierter, Anfangs-, Mittel- und Endform, Aussprachehinweisen, Beispielwort und Sprachausgabe
+- Harakat-Übersicht (Fatḥa, Kasra, Ḍamma, Sukūn, Tanwīn, Shadda)
+- Vokabelkarten mit Spaced Repetition (vereinfachtes SM-2: „Nochmal / Schwer / Gut / Leicht“)
+- Quiz: Buchstaben, Harakat und Koranwörter erkennen
 
-2. Start the app
+**UI/UX**
+- Tabs: Koran · Lernen · Lesezeichen · Einstellungen
+- Hell, Dunkel, System oder Sepia (augenschonender Lesemodus), einstellbare arabische Schriftgröße
+- Offline-Modus mit Mock-Daten
 
-   ```bash
-   npx expo start
-   ```
+## Schnellstart
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Voraussetzung: Node.js 20+ und npm.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Danach:
+- **Smartphone:** App „Expo Go“ installieren (iOS/Android) und den QR-Code im Terminal scannen.
+- **iOS-Simulator** (macOS mit Xcode): im Terminal `i` drücken.
+- **Android-Emulator** (Android Studio): im Terminal `a` drücken.
+- **Web** (zum schnellen Ausprobieren): im Terminal `w` drücken.
 
-### Other setup steps
+Alle verwendeten Pakete sind in Expo Go enthalten – ein Development-Build ist nicht nötig.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Skripte
 
-## Learn more
+| Befehl | Zweck |
+| --- | --- |
+| `npx expo start` | Entwicklungsserver |
+| `npm run typecheck` | TypeScript-Prüfung (`tsc --noEmit`) |
+| `npm run lint` | ESLint (`expo lint`) |
+| `npm test` | Unit-Tests (Jest, `jest-expo`) |
+| `npm run check` | Typecheck + Lint + Tests |
 
-To learn more about developing your project with Expo, look at the following resources:
+Neue Pakete immer mit `npx expo install <paket>` hinzufügen, damit die Version zur Expo-SDK passt.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Projektstruktur
 
-## Join the community
+```
+app/                    Routen (Expo Router)
+  (tabs)/               Koran, Lernen, Lesezeichen, Einstellungen
+  surah/[id].tsx        Reader
+  learn/                Alphabet, Buchstabe, Harakat, Vokabelkarten, Quiz
+src/
+  components/           UI-Komponenten (z. B. ArabicText, AyahItem, AudioBar)
+  services/             API-Client (AlQuran Cloud) + Fallback-Kette
+  data/                 Suren-Metadaten, Offline-Suren, Alphabet, Vokabeln
+  storage/              AsyncStorage-Persistenz
+  hooks/                Settings, Theme, Lesezeichen, Audio, Flashcards
+  lib/                  Reine Logik: Arabisch-Helfer, SRS, Quiz (mit Tests)
+  theme/                Farben (hell/dunkel/sepia), Spacing, Schriftgrößen
+  types/                Zentrale TypeScript-Typen
+```
 
-Join our community of developers creating universal apps.
+## Daten, Offline & Fallbacks
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Text, Übersetzungen und Transliteration: [AlQuran Cloud API](https://alquran.cloud/api) (`quran-uthmani`, `de.bubenheim`, `en.sahih`, `en.transliteration`)
+- Audio: Islamic Network CDN (`cdn.islamic.network`)
+- Ladereihenfolge im Reader: **API → lokaler Cache → mitgelieferte Offline-Suren**. Einmal geladene Suren bleiben offline lesbar.
+- Offline enthalten (Mock-Daten): Suren 1, 103, 108, 112, 113, 114 – mit einfachen eigenen Arbeitsübersetzungen.
+- Der **Offline-Modus** (Einstellungen) erzwingt lokale Daten – praktisch für Tests ohne Netz.
+
+## Arabisch & RTL
+
+Die App-Oberfläche ist Deutsch und bleibt LTR (`I18nManager.allowRTL(false)`). Arabischer Text wird ausschließlich über `<ArabicText>` mit `writingDirection: 'rtl'`, geladenen Schriften und großzügiger Zeilenhöhe gerendert, damit Harakat nicht abgeschnitten werden. Details und Konventionen: siehe [`CLAUDE.md`](./CLAUDE.md).
